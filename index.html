@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>梗拍！2026 · 全年热梗串烧</title>
+<style>
+*{box-sizing:border-box;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;overflow:hidden;background:#43d5c3;color:#191729;font:bold 16px Arial,"Microsoft YaHei",sans-serif;--k:#191729;--y:#ffdc38;--w:#fffbeb}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+button{cursor:pointer;color:inherit;font:inherit;background:var(--w);border:3px solid var(--k);box-shadow:0 4px var(--k);border-radius:50px;padding:.62em 1.16em;transition:transform .12s}
+button:hover{transform:translateY(-3px)}button:active{transform:translateY(3px);box-shadow:none}
+header,nav,section,footer{position:absolute;display:flex;align-items:center;gap:12px}
+header{top:3.5%;left:4%;right:4%;justify-content:space-between;pointer-events:none}
+header button{pointer-events:auto;font-size:14px}
+#logo{background:var(--k);color:white;transform:rotate(-4deg);font-size:20px;padding:5px 14px;box-shadow:3px 3px #ff5288;border-radius:6px;font-style:italic}
+#logo b{color:var(--y);font-size:14px}
+nav{position:static;gap:8px}
+section{left:10%;top:64%;transform:rotate(-3deg);font-size:clamp(16px,1.55vw,26px)}
+#go{background:#ff4b80;color:white;font-size:1.14em;text-shadow:1px 2px var(--k);padding-inline:1.55em}
+footer{bottom:5%;left:50%;transform:translateX(-50%);white-space:nowrap}
+footer button{font-size:clamp(14px,1.22vw,22px);border-radius:12px;padding:.8em 1.2em}
+footer i{margin-right:.55em;opacity:.65}
+footer .sel{background:var(--y);transform:rotate(-3deg) translateY(-5px)}
+#track{background:var(--k);color:white;padding:9px 16px;border-radius:8px;font-size:14px}
+#modal{position:absolute;inset:0;background:#151326bf;display:grid;place-items:center}
+article{background:var(--w);border:4px solid;border-radius:22px;padding:28px;text-align:center;box-shadow:7px 8px;transform:rotate(-2deg);max-width:94vw}
+article button{margin:6px}#resume{background:var(--y)}h1{margin:0}
+[hidden]{display:none!important}
+@media(max-aspect-ratio: 1/1){
+section{left:50%;top:73%;transform:translateX(-50%) rotate(-3deg);white-space:nowrap}
+footer{gap:6px;bottom:6%}footer button{font-size:clamp(11px,3.3vw,16px);padding:10px 7px}footer i{display:block;margin:0 0 3px}
+header button,#track{font-size:12px;padding:7px 9px}#logo{font-size:15px}nav{gap:4px}
+}
+@media(max-height:530px) and (orientation:landscape){header button,#logo,footer button,section,#track{font-size:12px;padding:4px 9px}section{top:62%}}
+
+#track{max-width:48vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#catalog{color:var(--k);background:var(--w);border:4px solid;border-radius:22px;width:min(700px,93vw);padding:0 15px 20px;max-height:84dvh}
+#catalog::backdrop{background:#161227ab}
+.bar{position:sticky;top:0;background:var(--w);padding:18px 5px;display:flex;align-items:center;justify-content:space-between;z-index:1;font-size:22px}
+#catalog button{font-size:14px}
+#tracks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(255px,100%),1fr));gap:11px}
+#tracks button{border-radius:12px;text-align:left;padding:13px 10px}
+#tracks b{color:#a81344;margin-right:10px}
+#tracks button:hover,#close,#last{background:var(--y)}
+#last{position:absolute;bottom:7%;left:50%;translate:-50% 0;white-space:nowrap}
+#modal article{max-height:90dvh;overflow:auto}
+@media(max-width:440px){header{gap:4px}nav button{white-space:nowrap;padding:7px 6px}#track{min-width:0;white-space:nowrap;max-width:40vw}footer button{padding:10px 16px}section button{padding-inline:13px}}
+</style>
+<link rel="stylesheet" href="extras.css"><link rel="stylesheet" href="rank.css">
+<canvas id="screen"></canvas>
+<header><button id="logo">梗拍！<b>2026</b></button><nav><button id="mute">♫ 有声</button><button id="next" hidden>下一首</button><button id="pause" hidden>暂停</button></nav></header>
+<section id="actions"><button id="go">▶　跟拍全年</button><button id="endless">∞ 无尽模式<small id="endlessBest" hidden></small></button><button id="openRanks">无尽榜</button></section>
+<footer id="list"><button id="choose">☷　选曲 · 21 段</button><button id="winter">12 月　年度回顾</button></footer>
+<dialog id="catalog"><div class="bar">全年选曲<button id="close">关闭</button></div><div id="tracks"></div></dialog>
+<button id="last" hidden>轻点，落下今年最后一拍</button>
+<div id="modal" hidden><article><h1 id="heading"></h1><p id="summary"></p><button id="resume">继续</button><button id="again">重播本首</button><button id="home">首页</button></article></div>
+<script src="https://s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js" defer></script>
+<a id="mediaDock" hidden target="_blank" rel="noopener noreferrer" aria-label="暂停并打开 B 站原片">
+  <span id="track"></span>
+  <div id="mediaWindow" inert></div>
+</a>
+<div id="curtain" hidden role="status">
+  <strong id="cue"></strong><span id="cueSong"></span>
+  <div id="loadTools" hidden><button id="retryVideo">重试</button> <button id="leaveVideo">首页</button></div>
+</div>
+<div id="endlessHud" hidden role="status" aria-live="off">
+  <span class="eh-tag">∞ 无尽</span><span>得分 <b id="endlessLiveScore">0</b></span><i aria-hidden="true"></i><span>连击 <b id="endlessLiveCombo">×0</b></span>
+</div>
+
+<div id="endlessShare" class="endless-share" hidden role="dialog" aria-modal="true" aria-labelledby="shareHeading">
+  <div class="share-stage">
+    <div class="score-card">
+      <div class="score-rays" aria-hidden="true"></div>
+      <div class="score-brand">
+        <span class="score-logo">梗拍！<b>2026</b></span>
+        <span class="score-mode">∞ 无尽模式</span>
+      </div>
+      <div class="score-kicker" id="shareHeading">这一局，你拍到了</div>
+      <div class="score-number"><strong id="endlessScore">0</strong><span>分</span></div>
+      <div class="score-record" id="endlessRecord">个人最佳 · 0 拍</div>
+      <div class="score-stats">
+        <div><span>最高连击</span><b id="endlessCombo">×0</b></div>
+        <div><span>闯过歌曲</span><b id="endlessCleared">0 首</b></div>
+        <div><span>止步于此</span><b id="endlessStopped">—</b></div>
+      </div>
+      <div class="score-actions">
+        <button id="saveScore" class="share-btn">保存图片</button>
+        <button id="copyScore" class="again-btn">复制游戏链接</button>
+        <button id="endlessShareBtn" class="share-btn" type="button">分享战绩</button>
+        <button id="endlessAgain" class="again-btn" type="button">再来一局</button>
+        <button id="endlessHome" class="home-btn" type="button">返回首页</button>
+      </div>
+      <p id="endlessShareNote" class="score-note" role="status" aria-live="polite"></p>
+      <p class="score-motto">《梗拍！2026》· 漏一拍就收工，下一拍再封神。</p>
+    </div>
+
+    <div class="share-side">
+      <div class="qr-panel">
+        <div class="panel-head"><b>扫码来挑战</b><span id="qrBadge" class="panel-badge">分享</span></div>
+        <div class="qr-frame"><img id="shareQr" alt="梗拍无尽模式分享二维码" width="180" height="180"></div>
+        <p id="qrCaption">正在生成二维码…</p>
+      </div>
+      <div class="rank-panel">
+        <div class="panel-head"><b>∞ 无尽榜</b><span id="rankBadge" class="panel-badge">加载中</span></div>
+        <div id="rankMe" class="rank-me">正在同步我的名次…</div>
+        <ol id="rankList" class="rank-list" aria-live="polite"></ol>
+        <div class="rank-foot"><span id="rankMeta"></span><button id="rankRetry" type="button" hidden>重试上榜</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+<dialog id="followGate" class="gp-dialog">
+  <h2>∞ 无尽挑战</h2>
+  <p id="followNote" role="status"></p>
+  <a href="https://space.bilibili.com/7048715" target="_blank" rel="noopener noreferrer">去关注 UP 主 ↗</a>
+  <form method="dialog"><button id="checkAgain" type="button">重新验证</button><button>返回</button></form>
+</dialog>
+<dialog id="board" class="gp-dialog">
+  <form method="dialog"><button>关闭</button></form>
+  <h2>∞ 无尽榜</h2>
+  <p id="boardMe" role="status"></p>
+  <ol class="rank-list" id="boardList"></ol>
+</dialog>
+<dialog id="imageSave" class="gp-dialog">
+  <img id="savePreview" alt="长按保存图片">
+  <form method="dialog"><a id="downloadPng">下载图片</a> <button>关闭</button></form>
+</dialog>
+<div id="yearShare" class="endless-share" hidden role="dialog" aria-modal="true" aria-labelledby="yearHeading">
+  <div class="share-stage">
+    <div class="score-card">
+      <div class="score-rays" aria-hidden="true"></div>
+      <div class="score-brand">
+        <span class="score-logo">梗拍！<b>2026</b></span>
+        <span class="score-mode">跟拍全年</span>
+      </div>
+      <div id="yearHeading" class="score-kicker">这一年，你拍中了</div>
+      <div class="score-number"><strong id="yearHits"></strong><span>拍</span></div>
+      <div class="score-record">2027，明年见！</div>
+      <div class="score-stats">
+        <div><span>最高连击</span><b id="yearCombo"></b></div>
+        <div><span>走过月份</span><b id="yearMonths"></b></div>
+        <div><span>听过音乐</span><b id="yearTracks"></b></div>
+      </div>
+      <div class="score-actions">
+        <button id="save" class="again-btn">保存图片</button>
+        <button id="copyYear" class="home-btn">复制游戏链接</button>
+        <button id="yearAgain" class="share-btn">再来一年</button>
+        <button id="yearHome" class="home-btn">返回首页</button>
+      </div>
+      <p id="yearNote" class="score-note" role="status"></p>
+    </div>
+    <div class="share-side">
+      <div class="year-photo">
+        <img id="yearPhoto" alt="年度热梗合照">
+        <button id="savePhoto">单独保存合照</button>
+      </div>
+      <div id="yearQrPanel" class="qr-panel" hidden>
+        <div class="panel-head"><b>扫码来跟拍</b><span class="panel-badge">2026</span></div>
+        <div class="qr-frame"><img id="yearQr" alt="游戏二维码"></div>
+        <p>把这一年的节拍分享给朋友</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="playlist.js"></script><script src="art.js"></script><script src="clock.js"></script><script src="vendor/qrcode.js"></script><script src="media.js"></script><script src="show.js"></script></html>
+

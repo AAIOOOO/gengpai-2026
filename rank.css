@@ -1,0 +1,23 @@
+#openRanks{background:var(--y);white-space:nowrap}
+.gp-dialog{width:min(440px,94vw);max-height:90dvh;background:var(--k);color:var(--w);text-align:center;padding:20px;border:3px solid var(--w);border-radius:22px;box-shadow:6px 6px #ff4b80}
+.gp-dialog::backdrop{background:#151326cf}
+.gp-dialog h2{color:var(--y);margin:4px auto 18px}
+.gp-dialog p{line-height:1.6}
+.gp-dialog form{display:flex;gap:12px;justify-content:center;margin-top:18px;align-items:center}
+.gp-dialog button{color:var(--k);padding:7px 15px;font-size:14px}
+.gp-dialog a{color:var(--y);display:inline-block;padding:8px}
+#board form{position:absolute;top:13px;right:12px;margin:0}
+#boardList{max-height:58dvh}
+#savePreview{max-width:100%;max-height:65dvh;user-select:auto;-webkit-touch-callout:default}
+#checkAgain,#saveScore{background:var(--y);color:var(--k)}
+#checkAgain:disabled{opacity:.55}
+#copyScore{background:var(--w);color:var(--k)}
+.share-side .rank-panel{order:-1}
+.rank-panel .panel-head,.rank-panel #rankMe{font-size:16px}
+.rank-panel #rankMe strong,#boardMe{color:var(--y)}
+.score-actions button{font-size:14px;padding:9px 13px}
+@media(max-width:760px){
+ #actions{gap:5px}
+ #actions button{font-size:clamp(11px,3.2vw,14px);padding:9px 8px}
+ .share-side{gap:10px}
+}
