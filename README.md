@@ -11,6 +11,26 @@
 
 点击或按空格打拍。原片入口可打开 B 站视频；返回游戏后倒数继续。
 
+## 游戏截图
+
+以下为游戏画布场景预览；分享页使用示例成绩。
+
+### 首页
+
+![梗拍全年首页](screenshots/home.png)
+
+### S 级场景
+
+| 琵琶曲 | STORM |
+| --- | --- |
+| ![琵琶曲场景](screenshots/pipa.png) | ![STORM 场景](screenshots/storm.png) |
+
+![雨伞绅士场景](screenshots/gentle.png)
+
+### 无尽模式分享页
+
+![无尽模式结算分享页](screenshots/share.png)
+
 ## 本地运行
 
 本项目使用原生 HTML、CSS 和 JavaScript，无需构建。直接双击 index.html 即可在浏览器中游玩。
